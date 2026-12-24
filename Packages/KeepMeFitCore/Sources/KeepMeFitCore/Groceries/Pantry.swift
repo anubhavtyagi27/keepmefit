@@ -36,6 +36,9 @@ public enum Reorder {
         "egg": 21, "onion": 30, "potato": 30, "garlic": 30, "ginger": 21, "lemon": 14, "lime": 14
     ]
 
+    /// Days past its shelf life after which a fresh item is no longer suggested.
+    static let lapse = 14
+
     /// Days a fresh item keeps, or `nil` for things that last.
     public static func shelfLife(of key: String) -> Int? {
         perishables[key]
@@ -53,8 +56,12 @@ public enum Reorder {
         if item.level == .out { return .markedOut }
         if item.level == .low { return .markedLow }
         guard let last = item.bought.last else { return nil }
-        if let life = shelfLife(of: item.key), today.number - last.number > life {
-            return .pastShelfLife(days: today.number - last.number)
+        let age = today.number - last.number
+        if let life = shelfLife(of: item.key) {
+            // Fresh food is only suggested for a while after it goes off.
+            // Otherwise something bought once would stay on the list for ever.
+            if age > life + lapse { return nil }
+            if age > life { return .pastShelfLife(days: age) }
         }
         // Learn how many meals a purchase usually lasts from the gaps between purchases.
         let gaps = zip(item.bought, item.bought.dropFirst()).map { start, end in

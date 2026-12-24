@@ -81,6 +81,27 @@ public enum IngredientName {
         Set(lines.filter { !$0.isHeading }.compactMap { key(for: $0.text) })
     }
 
+    /// The known ingredient a product name is most likely to be, such as
+    /// "paneer" for "Amul Fresh Paneer 200 g". `nil` when none is named.
+    public static func match(product: String, among known: Set<String>) -> String? {
+        let words = product.lowercased().split { !($0.isLetter || $0 == "-") }.map { singular(String($0)) }
+        let name = " " + words.joined(separator: " ") + " "
+        // The longest name wins, so "coconut milk" beats "milk". On a tie, the
+        // later one: product names end with what the thing is.
+        return known.union(common)
+            .compactMap { key in name.range(of: " \(key) ", options: .backwards).map { (key, $0.lowerBound) } }
+            .max { ($0.0.count, $0.1) < ($1.0.count, $1.1) }?.0
+    }
+
+    private static let common: Set<String> = [
+        "milk", "yogurt", "paneer", "butter", "ghee", "cheese", "cream", "egg", "chicken", "fish", "tofu",
+        "rice", "atta", "besan", "poha", "rava", "oats", "bread", "pasta", "noodle", "dal", "rajma",
+        "chickpea", "lobhia", "oil", "olive oil", "coconut milk", "sugar", "jaggery", "salt", "honey",
+        "tomato", "onion", "potato", "garlic", "ginger", "spinach", "mushroom", "capsicum", "carrot",
+        "cucumber", "broccoli", "lemon", "lime", "coriander", "cumin", "turmeric", "garam masala",
+        "soy sauce", "vinegar", "tea", "coffee", "peanut", "almond", "cashew"
+    ]
+
     private static func singular(_ word: String) -> String {
         guard word.count > 3, word.allSatisfy(\.isASCII) else { return word }
         if ["chillies", "chilies", "chillis", "chilis"].contains(word) { return "chilli" }

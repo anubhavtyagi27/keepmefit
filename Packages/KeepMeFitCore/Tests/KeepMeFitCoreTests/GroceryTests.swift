@@ -86,3 +86,26 @@ import Testing
         #expect(balance.proteins == [.chicken: 2])
     }
 }
+
+struct RestockTests {
+    private func paneer(bought: [Int]) -> PantryState {
+        PantryState(key: "paneer", level: .have, bought: bought.map { Day(number: $0) })
+    }
+
+    @Test func staleFoodDoesNotLingerOnTheList() {
+        #expect(Reorder.reason(for: paneer(bought: [0]), today: Day(number: 40)) == nil)
+    }
+
+    @Test func freshFoodIsSuggestedForAWhile() {
+        #expect(Reorder.reason(for: paneer(bought: [0, 7]), today: Day(number: 15)) == .pastShelfLife(days: 8))
+        #expect(Reorder.reason(for: paneer(bought: [0, 7]), today: Day(number: 60)) == nil)
+    }
+
+    @Test func productNamesPointToIngredients() {
+        #expect(IngredientName.match(product: "Amul Fresh Paneer 200 g", among: []) == "paneer")
+        #expect(IngredientName.match(product: "Dabur Coconut Milk", among: []) == "coconut milk")
+        #expect(IngredientName.match(product: "Fortune Chakki Atta", among: ["atta"]) == "atta")
+        #expect(IngredientName.match(product: "Epigamia Greek Yogurts", among: []) == "yogurt")
+        #expect(IngredientName.match(product: "Surf Excel", among: []) == nil)
+    }
+}
