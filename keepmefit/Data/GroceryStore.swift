@@ -5,6 +5,7 @@ import SwiftData
 /// Changes to the pantry and shopping list.
 struct GroceryStore {
     let context: ModelContext
+    var now: Date = .now
 
     /// The ingredient name for something typed by hand.
     static func key(for text: String) -> String? {
@@ -20,7 +21,7 @@ struct GroceryStore {
     func markBought(_ key: String) {
         let item = item(key)
         item.level = .have
-        let today = Day(.now).number
+        let today = Day(now).number
         if !item.boughtDays.contains(today) {
             item.boughtDays.append(today)
         }

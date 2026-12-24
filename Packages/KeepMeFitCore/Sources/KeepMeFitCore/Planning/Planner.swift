@@ -103,6 +103,16 @@ public struct Planner: Sendable {
         var open = Set(ordered)
         var chosen: [PlannedMeal] = []
 
+        // Dinners already chosen or eaten leave lunch for the next day too.
+        let byID = Dictionary(candidates.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for key in ordered where key.slot == .lunch && settings.usesLeftovers && open.contains(key) {
+            let day = key.day.advanced(by: -1)
+            guard let dinner = context.first(where: { $0.day == day && $0.slot == .dinner && !$0.isLeftover }),
+                  let dish = byID[dinner.recipeID], leavesLunch(dish) else { continue }
+            chosen.append(PlannedMeal(day: key.day, slot: .lunch, recipeID: dish.id, isLeftover: true))
+            open.remove(key)
+        }
+
         for key in ordered where open.contains(key) {
             guard let best = ranked(for: key, among: context + chosen, seed: seed).first else { continue }
             chosen.append(PlannedMeal(day: key.day, slot: key.slot, recipeID: best.id))
@@ -110,14 +120,18 @@ public struct Planner: Sendable {
 
             // A dish that serves more than this meal covers the next lunch.
             let next = SlotKey(key.day.advanced(by: 1), .lunch)
-            if settings.usesLeftovers, key.slot == .dinner, open.contains(next),
-               let servings = best.servings, servings >= 2 * settings.servingsPerMeal,
-               best.tags.mealSlots.contains(.lunch) {
+            if settings.usesLeftovers, key.slot == .dinner, open.contains(next), leavesLunch(best) {
                 chosen.append(PlannedMeal(day: next.day, slot: .lunch, recipeID: best.id, isLeftover: true))
                 open.remove(next)
             }
         }
         return chosen
+    }
+
+    /// Whether a dinner of this dish also covers a lunch.
+    private func leavesLunch(_ dish: PlanCandidate) -> Bool {
+        guard let servings = dish.servings else { return false }
+        return servings >= 2 * settings.servingsPerMeal && dish.tags.mealSlots.contains(.lunch)
     }
 
     /// Suitable recipes for a slot, best first. Used for filling and for swapping.

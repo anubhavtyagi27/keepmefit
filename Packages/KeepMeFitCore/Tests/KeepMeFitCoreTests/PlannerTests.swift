@@ -98,3 +98,15 @@ import Testing
         #expect(MealSlot.breakfast.isOver(on: monday, today: monday, hour: 11))
     }
 }
+
+struct LeftoverTests {
+    @Test func aChosenDinnerLeavesTheNextLunch() {
+        let biryani = PlanCandidate(id: UUID(), tags: RecipeTags(mealSlots: [.lunch, .dinner]), servings: 4)
+        let other = PlanCandidate(id: UUID(), tags: RecipeTags(mealSlots: [.lunch]))
+        let monday = Day(number: 0)
+        let planner = Planner(candidates: [biryani, other], settings: PlannerSettings(),
+                              context: [PlannedMeal(day: monday, slot: .dinner, recipeID: biryani.id)])
+        #expect(planner.fill([SlotKey(monday.advanced(by: 1), .lunch)])
+            == [PlannedMeal(day: monday.advanced(by: 1), slot: .lunch, recipeID: biryani.id, isLeftover: true)])
+    }
+}

@@ -17,6 +17,8 @@ when `keepmefit/Cloud.plist` has a project URL and publishable key.
 4. `supabase secrets set ANTHROPIC_API_KEY=...`
 5. `supabase functions deploy estimate-recipe delete-account`
 6. Put the project URL and publishable key in `keepmefit/Cloud.plist`.
+7. In Xcode, add the **Sign in with Apple** capability to the app target. It needs
+   the paid Apple Developer Program, so it is left out to let a free team run the app.
 
 ## Test
 
