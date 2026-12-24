@@ -6,6 +6,8 @@ struct OnboardingView: View {
     let onDone: () -> Void
     @State private var settings = Preferences.planner
     @AppStorage(Preferences.plannerKey) private var settingsData = Data()
+    @AppStorage(Reminders.key) private var reminderData = Data()
+    @State private var wantsReminders = true
 
     var body: some View {
         NavigationStack {
@@ -36,6 +38,11 @@ struct OnboardingView: View {
                     }
                 }
                 Section {
+                    Toggle("Remind me to plan and log", isOn: $wantsReminders)
+                } footer: {
+                    Text("Only when there is something to do. Change the times in Settings.")
+                }
+                Section {
                     Text("Meal suggestions and nutrition figures are a guide, not medical or dietary advice.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -46,11 +53,21 @@ struct OnboardingView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Start") {
                         settingsData = Preferences.data(for: settings)
+                        if wantsReminders { turnOnReminders() }
                         onDone()
                     }
                     .disabled(settings.diets.isEmpty || settings.slots.isEmpty)
                 }
             }
+        }
+    }
+
+    private func turnOnReminders() {
+        Task {
+            guard await Reminders.requestPermission() else { return }
+            var reminders = Reminders.settings
+            reminders.isOn = true
+            reminderData = Reminders.data(for: reminders)
         }
     }
 

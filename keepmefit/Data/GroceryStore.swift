@@ -13,6 +13,15 @@ struct GroceryStore {
         return trimmed.isEmpty ? nil : IngredientName.key(for: trimmed) ?? trimmed
     }
 
+    /// Ingredients of a recipe that are neither in the pantry, the catalogue nor
+    /// on the list, so the app has not been told anything about them.
+    func unknownIngredients(in lines: [RecipeLine]) -> [String] {
+        let known = Set(context.all(PantryItem.self).map(\.key))
+            .union(context.all(CatalogueItem.self).map(\.key))
+            .union(context.all(ShoppingExtra.self).map(\.key))
+        return IngredientName.keys(for: lines).subtracting(IngredientName.staples).subtracting(known).sorted()
+    }
+
     func set(_ key: String, to level: StockLevel) {
         item(key).level = level
         context.saveNow()

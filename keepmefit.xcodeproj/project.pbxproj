@@ -16,6 +16,7 @@
 		447CEE132F1796F200C99977 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		44C1CCD62F17831500C35679 /* keepmefit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = keepmefit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5E0000000000000000000001 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E0000000000000000000001 /* keepmefitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = keepmefitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -30,6 +31,11 @@
 				5E0000000000000000000003 /* Exceptions for "ShareExtension" folder */,
 			);
 			path = ShareExtension;
+			sourceTree = "<group>";
+		};
+		7E0000000000000000000002 /* keepmefitTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = keepmefitTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -51,6 +57,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E0000000000000000000005 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -60,6 +73,7 @@
 				447CEE132F1796F200C99977 /* README.md */,
 				44C1CCD82F17831500C35679 /* keepmefit */,
 				5E0000000000000000000002 /* ShareExtension */,
+				7E0000000000000000000002 /* keepmefitTests */,
 				44C1CCD72F17831500C35679 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -68,6 +82,7 @@
 			isa = PBXGroup;
 			children = (
 				44C1CCD62F17831500C35679 /* keepmefit.app */,
+				7E0000000000000000000001 /* keepmefitTests.xctest */,
 				5E0000000000000000000001 /* ShareExtension.appex */,
 			);
 			name = Products;
@@ -124,6 +139,28 @@
 			productReference = 5E0000000000000000000001 /* ShareExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		7E0000000000000000000003 /* keepmefitTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E0000000000000000000006 /* Build configuration list for PBXNativeTarget "keepmefitTests" */;
+			buildPhases = (
+				7E0000000000000000000004,
+				7E0000000000000000000005,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7E0000000000000000000010 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7E0000000000000000000002 /* keepmefitTests */,
+			);
+			name = keepmefitTests;
+			packageProductDependencies = (
+			);
+			productName = keepmefitTests;
+			productReference = 7E0000000000000000000001 /* keepmefitTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -159,6 +196,7 @@
 			targets = (
 				44C1CCD52F17831500C35679 /* keepmefit */,
 				5E0000000000000000000004 /* ShareExtension */,
+				7E0000000000000000000003 /* keepmefitTests */,
 			);
 		};
 /* End PBXProject section */
@@ -189,6 +227,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		5E0000000000000000000005 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E0000000000000000000004 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -330,6 +375,7 @@
 				DEVELOPMENT_TEAM = WWNF3XHL3J;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/App-Info.plist";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "KeepMeFit does not read your health data.";
@@ -365,6 +411,7 @@
 				DEVELOPMENT_TEAM = WWNF3XHL3J;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/App-Info.plist";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "KeepMeFit does not read your health data.";
@@ -444,6 +491,40 @@
 			};
 			name = Release;
 		};
+		7E0000000000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = WWNF3XHL3J;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anubhav.keepmefit.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/keepmefit.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/keepmefit";
+			};
+			name = Debug;
+		};
+		7E0000000000000000000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = WWNF3XHL3J;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anubhav.keepmefit.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/keepmefit.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/keepmefit";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -470,6 +551,15 @@
 			buildConfigurations = (
 				5E0000000000000000000009 /* Debug */,
 				5E0000000000000000000010 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E0000000000000000000006 /* Build configuration list for PBXNativeTarget "keepmefitTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E0000000000000000000007 /* Debug */,
+				7E0000000000000000000008 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -506,6 +596,13 @@
 			remoteGlobalIDString = 5E0000000000000000000004;
 			remoteInfo = ShareExtension;
 		};
+		7E0000000000000000000009 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 44C1CCCE2F17831500C35679 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 44C1CCD52F17831500C35679;
+			remoteInfo = keepmefit;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -537,6 +634,11 @@
 			isa = PBXTargetDependency;
 			target = 5E0000000000000000000004 /* ShareExtension */;
 			targetProxy = 5E0000000000000000000011 /* PBXContainerItemProxy */;
+		};
+		7E0000000000000000000010 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 44C1CCD52F17831500C35679 /* keepmefit */;
+			targetProxy = 7E0000000000000000000009 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 	};

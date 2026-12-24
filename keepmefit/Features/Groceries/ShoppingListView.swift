@@ -11,6 +11,7 @@ struct ShoppingListView: View {
     @Query private var extras: [ShoppingExtra]
     @Query(sort: \CatalogueItem.addedAt, order: .reverse) private var catalogue: [CatalogueItem]
     @State private var newItem = ""
+    @State private var isConfirmingAll = false
 
     private var store: GroceryStore { GroceryStore(context: context) }
 
@@ -51,9 +52,14 @@ struct ShoppingListView: View {
                 row(need.key, why: why(need))
             }
         }
+        .confirmationDialog("Mark everything on the list as bought?", isPresented: $isConfirmingAll,
+                            titleVisibility: .visible) {
+            Button("Mark all bought") { (added + needs.map(\.key)).forEach(store.markBought) }
+        }
         .toolbar {
             if !needs.isEmpty || !added.isEmpty {
                 ShareLink(item: (added + needs.map(\.key)).map { "- \($0)" }.joined(separator: "\n"))
+                Button("Bought everything", systemImage: "checklist.checked") { isConfirmingAll = true }
             }
         }
     }

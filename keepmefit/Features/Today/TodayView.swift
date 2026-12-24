@@ -6,6 +6,7 @@ import SwiftUI
 struct TodayView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(AppRouter.self) private var router
     @Query private var entries: [PlanEntry]
     @Query private var meals: [MealLog]
     @Query private var recipes: [RecipeRecord]
@@ -46,9 +47,34 @@ struct TodayView: View {
     var body: some View {
         NavigationStack {
             List {
+                if recipes.isEmpty {
+                    Section {
+                        Button("Add or import your recipes", systemImage: "square.and.arrow.down") {
+                            router.page = .recipes
+                        }
+                    } footer: {
+                        Text("Planning starts from your own recipes. A Mela export brings them all at once.")
+                    }
+                } else if !entries.contains(where: { $0.status == .planned && $0.day >= today }) {
+                    Section {
+                        Button("Plan this week", systemImage: "wand.and.stars") {
+                            router.screen = AppRouter.weekToPlan(today: today)
+                        }
+                    }
+                }
+
                 if !toReview.isEmpty {
                     Section("Did you eat these?") {
-                        ForEach(toReview) { reviewRow($0) }
+                        ForEach(toReview) { entry in
+                            MealReviewRow(entry: entry, title: recipesByID[entry.recipeID]?.title ?? "") {
+                                logging = LogTarget(day: entry.day, slot: entry.slot)
+                            }
+                        }
+                        if toReview.count > 1 {
+                            Button("Ate all as planned", systemImage: "checkmark.circle") {
+                                store.confirmAll(toReview)
+                            }
+                        }
                     }
                 }
 
@@ -66,7 +92,7 @@ struct TodayView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Log a meal", systemImage: "plus") {
-                        logging = LogTarget(day: today, slot: currentSlot)
+                        logging = LogTarget(day: today, slot: .current(at: now))
                     }
                 }
             }
@@ -74,27 +100,6 @@ struct TodayView: View {
             .sheet(isPresented: $isShowingSettings) { SettingsView() }
             .onChange(of: scenePhase) { now = .now }
             .onAppear { now = .now }
-        }
-    }
-
-    private var currentSlot: MealSlot {
-        MealSlot.inDayOrder.first { hour < $0.overHour } ?? .dinner
-    }
-
-    private func reviewRow(_ entry: PlanEntry) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(recipesByID[entry.recipeID]?.title ?? "")
-            Text("\(entry.day.date().formatted(.dateTime.weekday(.wide))) \(entry.slot.name.lowercased())")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            HStack {
-                Button("Ate it") { store.confirmEaten(entry) }
-                    .buttonStyle(.borderedProminent)
-                Button("Skipped") { store.skip(entry) }
-                Button("Something else") { logging = LogTarget(day: entry.day, slot: entry.slot) }
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
         }
     }
 

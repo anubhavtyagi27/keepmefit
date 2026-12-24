@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 
 struct LibraryView: View {
     @Environment(\.modelContext) private var context
+    @Environment(AppRouter.self) private var router
     @Query(sort: \RecipeRecord.title) private var recipes: [RecipeRecord]
 
     @State private var search = ""
@@ -148,9 +149,14 @@ struct LibraryView: View {
         }
         isImportRunning = true
         Task {
-            let title = await RecipeStore(context: context).importWeb(url)
+            let recipe = await RecipeStore(context: context).importWeb(url)
             isImportRunning = false
-            message = "\(title) is in your recipes."
+            let keys = GroceryStore(context: context).unknownIngredients(in: recipe.ingredients)
+            if keys.isEmpty {
+                message = "\(recipe.title) is in your recipes."
+            } else {
+                router.screen = .newIngredients(keys)
+            }
         }
     }
 

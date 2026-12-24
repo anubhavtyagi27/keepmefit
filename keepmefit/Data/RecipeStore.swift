@@ -36,18 +36,19 @@ struct RecipeStore {
         context.saveNow()
     }
 
-    /// Saves a recipe from a web link, unless it is already here. Returns its title.
-    func importWeb(_ url: URL) async -> String {
+    /// Saves a recipe from a web link, unless it is already here.
+    @discardableResult
+    func importWeb(_ url: URL) async -> RecipeRecord {
         let id = url.absoluteString
         if let known = context.all(RecipeRecord.self).first(where: { $0.importID == id }) {
             // An earlier attempt may have saved only the link, so try again.
             if known.ingredientsText.isEmpty, known.stepsText.isEmpty {
                 await fill(known, from: url)
             }
-            return known.title
+            return known
         }
         let draft = await WebImporter().recipe(from: url)
-        return insert(draft).title
+        return insert(draft)
     }
 
     /// Reads the page again for a recipe that has no content, keeping what the

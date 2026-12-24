@@ -6,10 +6,11 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @Environment(CloudSync.self) private var cloud
+    @Environment(AppRouter.self) private var router
     @AppStorage("hasOnboarded") private var hasOnboarded = false
 
     @State private var sharedProduct: SharedText?
-    @State private var savedRecipe: String?
+    @State private var savedRecipe: RecipeRecord?
     @State private var isHandlingShares = false
 
     private struct SharedText: Identifiable {
@@ -17,12 +18,23 @@ struct RootView: View {
     }
 
     var body: some View {
-        TabView {
-            Tab("Today", systemImage: "sun.max") { TodayView() }
-            Tab("Week", systemImage: "calendar") { WeekView() }
-            Tab("Recipes", systemImage: "book") { LibraryView() }
-            Tab("Groceries", systemImage: "basket") { GroceriesView() }
+        @Bindable var router = router
+        TabView(selection: $router.page) {
+            Tab("Today", systemImage: "sun.max", value: AppRouter.Page.today) { TodayView() }
+            Tab("Week", systemImage: "calendar", value: AppRouter.Page.week) { WeekView() }
+            Tab("Recipes", systemImage: "book", value: AppRouter.Page.recipes) { LibraryView() }
+            Tab("Groceries", systemImage: "basket", value: AppRouter.Page.groceries) { GroceriesView() }
         }
+        .sheet(item: $router.screen) { screen in
+            switch screen {
+            case .review: QuickReviewView()
+            case .plan(let offset): WeekView(initialOffset: offset, isPlanning: true)
+            case .log(let target): LogMealView(target: target)
+            case .newIngredients(let keys):
+                NavigationStack { NewIngredientsView(keys: keys) { router.screen = nil } }
+            }
+        }
+        .onOpenURL { router.open($0) }
         .fullScreenCover(isPresented: Binding(get: { !hasOnboarded }, set: { hasOnboarded = !$0 })) {
             OnboardingView { hasOnboarded = true }
         }
@@ -33,17 +45,27 @@ struct RootView: View {
         }
         .alert("Recipe saved", isPresented: Binding(
             get: { savedRecipe != nil }, set: { if !$0 { savedRecipe = nil } }
-        )) {} message: {
-            Text("\(savedRecipe ?? "") is in your recipes. Check its details and tags.")
+        ), presenting: savedRecipe) { recipe in
+            let keys = GroceryStore(context: context).unknownIngredients(in: recipe.ingredients)
+            if !keys.isEmpty {
+                Button("Check new ingredients") { router.screen = .newIngredients(keys) }
+            }
+            Button("OK", role: .cancel) {}
+        } message: { recipe in
+            Text("\(recipe.title) is in your recipes. Check its details and tags.")
         }
         .task {
             await handleShares()
             await cloud.sync(context)
+            Reminders.reschedule(context)
         }
         .onChange(of: scenePhase) {
             Task {
                 if scenePhase == .active { await handleShares() }
-                if scenePhase != .inactive { await cloud.sync(context) }
+                if scenePhase != .inactive {
+                    await cloud.sync(context)
+                    Reminders.reschedule(context)
+                }
             }
         }
     }

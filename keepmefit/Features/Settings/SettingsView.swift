@@ -39,6 +39,7 @@ struct SettingsView: View {
                     }
                     Toggle("Plan leftovers for lunch", isOn: settings.usesLeftovers)
                 }
+                RemindersSection()
                 AccountSection()
                 if HealthLogger.isAvailable {
                     Section {

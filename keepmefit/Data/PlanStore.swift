@@ -39,6 +39,8 @@ struct PlanStore {
     func replan(_ days: [Day]) {
         for entry in activeEntries() where entry.status == .planned && !entry.isLocked
             && days.contains(entry.day) && !isOver(entry.day, entry.slot) {
+            // A Sunday dinner's leftovers sit in the next week.
+            removeLeftovers(of: entry)
             context.delete(entry)
         }
         context.saveNow()

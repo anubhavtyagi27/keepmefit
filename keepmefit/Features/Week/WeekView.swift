@@ -9,9 +9,17 @@ struct WeekView: View {
     @Query private var recipes: [RecipeRecord]
     @AppStorage(Preferences.plannerKey) private var settingsData = Data()
 
-    @State private var offset = 0
+    @Environment(\.dismiss) private var dismiss
+    @State private var offset: Int
+    /// Shown as a sheet from a reminder or a link: fills the week straight away.
+    private let isPlanning: Bool
     @State private var picking: LogTarget?
     @State private var isConfirmingReplan = false
+
+    init(initialOffset: Int = 0, isPlanning: Bool = false) {
+        _offset = State(initialValue: initialOffset)
+        self.isPlanning = isPlanning
+    }
 
     private var today: Day { Day(.now) }
     private var week: [Day] { today.advanced(by: offset * 7).week }
@@ -65,6 +73,16 @@ struct WeekView: View {
             .navigationTitle("Week")
             .navigationDestination(for: RecipeRecord.self) { RecipeDetailView(recipe: $0) }
             .sheet(item: $picking) { RecipePicker(target: $0) }
+            .toolbar {
+                if isPlanning {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }
+                    }
+                }
+            }
+            .onAppear {
+                if isPlanning { store.fill(week) }
+            }
         }
     }
 
@@ -104,6 +122,10 @@ struct WeekView: View {
             .tint(.primary)
         } else if let entry, let recipe = recipesByID[entry.recipeID] {
             Menu {
+                if slot.isOver(on: day, today: today, hour: Calendar.current.component(.hour, from: .now)) {
+                    Button("Ate it", systemImage: "checkmark") { store.confirmEaten(entry) }
+                    Button("Skipped", systemImage: "forward") { store.skip(entry) }
+                }
                 Button("Change recipe", systemImage: "arrow.left.arrow.right") {
                     picking = LogTarget(day: day, slot: slot)
                 }

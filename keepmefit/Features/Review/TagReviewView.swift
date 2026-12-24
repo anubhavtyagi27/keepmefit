@@ -4,10 +4,15 @@ import SwiftUI
 
 /// Walks through recipes whose tags are still guesses, one at a time.
 struct TagReviewView: View {
+    @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(filter: #Predicate<RecipeRecord> { $0.tagsReviewedAt == nil }, sort: \RecipeRecord.title)
     private var pending: [RecipeRecord]
     @State private var skipped: Set<UUID> = []
+
+    private var complete: [RecipeRecord] {
+        pending.filter(\.tags.isComplete)
+    }
 
     private var current: RecipeRecord? {
         pending.first { !skipped.contains($0.id) }
@@ -31,6 +36,17 @@ struct TagReviewView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
+                }
+                if complete.count > 1 {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Accept \(complete.count) suggestions") {
+                            for recipe in complete {
+                                recipe.tagsReviewedAt = .now
+                                recipe.updatedAt = .now
+                            }
+                            context.saveNow()
+                        }
+                    }
                 }
             }
         }

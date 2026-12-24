@@ -6,7 +6,25 @@ import SwiftUI
 struct CatalogueView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \CatalogueItem.key) private var items: [CatalogueItem]
+    @Query private var entries: [PlanEntry]
+    @Query private var recipes: [RecipeRecord]
     @State private var isAdding = false
+    @State private var addingFor: Ingredient?
+
+    private struct Ingredient: Identifiable {
+        let id: String
+    }
+
+    /// Ingredients of the coming week's cooking with no preferred product yet.
+    private var missing: [String] {
+        let today = Day(.now).number
+        let soon = Set(entries.filter {
+            $0.status == .planned && $0.dayNumber >= today && $0.dayNumber < today + 7
+        }.map(\.recipeID))
+        let needed = recipes.filter { soon.contains($0.id) }
+            .reduce(into: Set<String>()) { $0.formUnion(IngredientName.keys(for: $1.ingredients)) }
+        return needed.subtracting(IngredientName.staples).subtracting(items.map(\.key)).sorted()
+    }
 
     var body: some View {
         List {
@@ -29,8 +47,21 @@ struct CatalogueView: View {
                     }
                 }
             }
+            let missing = missing
+            if !missing.isEmpty {
+                Section {
+                    ForEach(missing, id: \.self) { key in
+                        Button(key.capitalized, systemImage: "plus") { addingFor = Ingredient(id: key) }
+                    }
+                } header: {
+                    Text("In your plan, no product yet")
+                } footer: {
+                    Text("Or share a product page to KeepMeFit from a shop app.")
+                }
+            }
         }
         .sheet(isPresented: $isAdding) { AddProductView() }
+        .sheet(item: $addingFor) { AddProductView(ingredient: $0.id) }
     }
 }
 
@@ -39,12 +70,35 @@ struct AddProductView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var shared: String
     @State private var name: String
-    @State private var ingredient = ""
+    @State private var ingredient: String
+    /// The ingredient filled in from the name, so typing over it is respected.
+    @State private var guess = ""
     @State private var packSize = ""
+    @Query private var pantry: [PantryItem]
+    @Query private var recipes: [RecipeRecord]
+    private let onSave: () -> Void
 
-    init(sharedText: String = "") {
+    init(sharedText: String = "", ingredient: String = "", onSave: @escaping () -> Void = {}) {
         _shared = State(initialValue: sharedText)
         _name = State(initialValue: ProductLink(sharedText: sharedText)?.suggestedName ?? "")
+        _ingredient = State(initialValue: ingredient)
+        self.onSave = onSave
+    }
+
+    private var known: Set<String> {
+        recipes.reduce(into: Set(pantry.map(\.key))) { $0.formUnion(IngredientName.keys(for: $1.ingredients)) }
+    }
+
+    private var suggestions: [String] {
+        let typed = ingredient.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !typed.isEmpty, !known.contains(typed) else { return [] }
+        return Array(known.filter { $0.contains(typed) }.sorted().prefix(4))
+    }
+
+    private func guessIngredient() {
+        guard ingredient == guess else { return }
+        guess = IngredientName.match(product: name, among: known) ?? ""
+        ingredient = guess
     }
 
     private var link: ProductLink? { ProductLink(sharedText: shared) }
@@ -70,6 +124,9 @@ struct AddProductView: View {
                     TextField("Product name, with brand", text: $name)
                     TextField("Ingredient it is, such as milk", text: $ingredient)
                         .textInputAutocapitalization(.never)
+                    ForEach(suggestions, id: \.self) { key in
+                        Button(key.capitalized) { ingredient = key }
+                    }
                     TextField("Pack size", text: $packSize)
                 }
             }
@@ -88,6 +145,8 @@ struct AddProductView: View {
             .onChange(of: shared) {
                 if name.isEmpty, let link { name = link.suggestedName }
             }
+            .onChange(of: name) { guessIngredient() }
+            .onAppear { guessIngredient() }
         }
     }
 
@@ -96,6 +155,7 @@ struct AddProductView: View {
         context.insert(CatalogueItem(key: key, name: name.trimmingCharacters(in: .whitespaces),
                                      packSize: packSize, link: link))
         context.saveNow()
+        onSave()
         dismiss()
     }
 }

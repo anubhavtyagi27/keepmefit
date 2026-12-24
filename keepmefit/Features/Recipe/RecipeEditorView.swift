@@ -22,6 +22,8 @@ struct RecipeEditorView: View {
     @State private var sourceLink: String
     @State private var pickedPhoto: PhotosPickerItem?
     @State private var isConfirmingDiscard = false
+    @State private var newIngredients: [String] = []
+    @State private var isCheckingIngredients = false
 
     init(recipe: RecipeRecord? = nil) {
         self.recipe = recipe
@@ -117,6 +119,10 @@ struct RecipeEditorView: View {
                 }
             }
             .onChange(of: pickedPhoto) { loadPhoto() }
+            .navigationDestination(isPresented: $isCheckingIngredients) {
+                NewIngredientsView(keys: newIngredients) { dismiss() }
+                    .navigationBarBackButtonHidden()
+            }
             // A swipe would close the sheet without asking.
             .interactiveDismissDisabled(hasChanges)
         }
@@ -187,6 +193,14 @@ struct RecipeEditorView: View {
         // The person has just seen the tags, so complete ones count as confirmed.
         saved.tagsReviewedAt = draft.tags.isComplete ? .now : nil
         context.saveNow()
-        dismiss()
+        // Ask about ingredients the pantry has never heard of, while they are fresh in mind.
+        if draft.ingredients != original.ingredients {
+            newIngredients = GroceryStore(context: context).unknownIngredients(in: draft.ingredients)
+        }
+        if newIngredients.isEmpty {
+            dismiss()
+        } else {
+            isCheckingIngredients = true
+        }
     }
 }

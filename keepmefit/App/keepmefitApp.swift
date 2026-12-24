@@ -1,14 +1,46 @@
+import KeepMeFitCore
 import SwiftData
 import SwiftUI
+import UserNotifications
 
 @main
 struct keepmefitApp: App {
     @State private var cloud = CloudSync()
+    @State private var router: AppRouter
+    private let notifications: NotificationHandler
+
+    init() {
+        let router = AppRouter()
+        _router = State(initialValue: router)
+        // Set before launch finishes, so a tap that started the app is delivered.
+        notifications = NotificationHandler { action, kind, day in
+            Self.answer(action: action, kind: kind, day: Day(number: day), router: router)
+        }
+        UNUserNotificationCenter.current().delegate = notifications
+        Reminders.registerActions()
+    }
+
+    private static func answer(action: String, kind: String, day: Day, router: AppRouter) {
+        if action == Reminders.ateAllAction {
+            let context = container.mainContext
+            PlanStore(context: context).confirmAll(context.all(PlanEntry.self).filter {
+                $0.day == day && $0.status == .planned
+            })
+            Reminders.reschedule(context)
+            return
+        }
+        switch Reminder.Kind(rawValue: kind) {
+        case .review: router.screen = .review
+        case .plan: router.screen = AppRouter.weekToPlan()
+        case .today, nil: router.page = .today
+        }
+    }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(cloud)
+                .environment(router)
         }
         .modelContainer(Self.container)
     }
