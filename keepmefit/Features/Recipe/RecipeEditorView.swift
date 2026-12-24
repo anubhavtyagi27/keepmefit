@@ -9,6 +9,7 @@ struct RecipeEditorView: View {
     @Environment(\.dismiss) private var dismiss
 
     private let recipe: RecipeRecord?
+    private let original: RecipeDraft
     @State private var draft: RecipeDraft
     @State private var ingredients: String
     @State private var steps: String
@@ -20,10 +21,12 @@ struct RecipeEditorView: View {
     @State private var totalMinutes: String
     @State private var sourceLink: String
     @State private var pickedPhoto: PhotosPickerItem?
+    @State private var isConfirmingDiscard = false
 
     init(recipe: RecipeRecord? = nil) {
         self.recipe = recipe
         let draft = recipe?.draft ?? RecipeDraft(title: "")
+        original = draft
         _draft = State(initialValue: draft)
         _ingredients = State(initialValue: RecipeLine.text(from: draft.ingredients))
         _steps = State(initialValue: RecipeLine.text(from: draft.steps))
@@ -71,9 +74,16 @@ struct RecipeEditorView: View {
                         .lineLimit(4...)
                 }
 
-                Section("Links") {
+                Section {
                     TextField("Video link", text: $videoLink)
                     TextField("Source link", text: $sourceLink)
+                } header: {
+                    Text("Links")
+                } footer: {
+                    if !linksAreValid {
+                        Text("To save, clear the link or enter a full web address starting with https://")
+                            .foregroundStyle(.red)
+                    }
                 }
                 .keyboardType(.URL)
                 .textInputAutocapitalization(.never)
@@ -92,7 +102,14 @@ struct RecipeEditorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") {
+                        if hasChanges { isConfirmingDiscard = true } else { dismiss() }
+                    }
+                    .confirmationDialog("Discard your changes?", isPresented: $isConfirmingDiscard,
+                                        titleVisibility: .visible) {
+                        Button("Discard changes", role: .destructive) { dismiss() }
+                        Button("Keep editing", role: .cancel) {}
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
@@ -100,6 +117,8 @@ struct RecipeEditorView: View {
                 }
             }
             .onChange(of: pickedPhoto) { loadPhoto() }
+            // A swipe would close the sheet without asking.
+            .interactiveDismissDisabled(hasChanges)
         }
     }
 
@@ -111,10 +130,25 @@ struct RecipeEditorView: View {
         }
     }
 
-    /// A link field must be empty or a web address, so a typo is never silently dropped.
     private var canSave: Bool {
-        !draft.title.trimmingCharacters(in: .whitespaces).isEmpty
-            && [videoLink, sourceLink].allSatisfy { $0.isEmpty || LinkClassifier.webURL($0) != nil }
+        !draft.title.trimmingCharacters(in: .whitespaces).isEmpty && linksAreValid
+    }
+
+    /// A link field must be empty or a web address, so a typo is never silently dropped.
+    private var linksAreValid: Bool {
+        [videoLink, sourceLink].allSatisfy { $0.isEmpty || LinkClassifier.webURL($0) != nil }
+    }
+
+    private var hasChanges: Bool {
+        draft != original
+            || ingredients != RecipeLine.text(from: original.ingredients)
+            || steps != RecipeLine.text(from: original.steps)
+            || videoLink != original.videoURL?.absoluteString ?? ""
+            || sourceLink != original.sourceURL?.absoluteString ?? ""
+            || servings != original.servings.map(String.init) ?? ""
+            || prepMinutes != original.prepMinutes.map(String.init) ?? ""
+            || cookMinutes != original.cookMinutes.map(String.init) ?? ""
+            || totalMinutes != original.totalMinutes.map(String.init) ?? ""
     }
 
     private func loadPhoto() {

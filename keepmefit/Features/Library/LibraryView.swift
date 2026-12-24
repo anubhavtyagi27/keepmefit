@@ -31,6 +31,11 @@ struct LibraryView: View {
         }
     }
 
+    /// The filters in use, named, so a short list is never a mystery.
+    private var activeFilters: [String] {
+        [slot?.name, diet?.name, favoritesOnly ? "Favourites" : nil].compactMap(\.self)
+    }
+
     private var pendingReview: Int {
         recipes.count(where: \.needsTagReview)
     }
@@ -43,6 +48,15 @@ struct LibraryView: View {
                         isReviewing = true
                     } label: {
                         Label("Review tags for \(pendingReview) recipes", systemImage: "tag")
+                    }
+                }
+                if !activeFilters.isEmpty {
+                    LabeledContent {
+                        Button("Clear", action: clearFilters)
+                            .buttonStyle(.borderless)
+                    } label: {
+                        Label(activeFilters.joined(separator: " · "),
+                              systemImage: "line.3.horizontal.decrease.circle.fill")
                     }
                 }
                 ForEach(visible) { recipe in
@@ -99,7 +113,8 @@ struct LibraryView: View {
     }
 
     private var filterMenu: some View {
-        Menu("Filter", systemImage: "line.3.horizontal.decrease") {
+        Menu("Filter", systemImage: activeFilters.isEmpty
+             ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill") {
             Picker("Meal", selection: $slot) {
                 Text("Any meal").tag(MealSlot?.none)
                 ForEach(MealSlot.allCases, id: \.self) { Text($0.name).tag(MealSlot?.some($0)) }
@@ -110,6 +125,12 @@ struct LibraryView: View {
             }
             Toggle("Favourites only", isOn: $favoritesOnly)
         }
+    }
+
+    private func clearFilters() {
+        slot = nil
+        diet = nil
+        favoritesOnly = false
     }
 
     private func runImport(_ url: URL) {
