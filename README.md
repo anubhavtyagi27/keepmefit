@@ -1,30 +1,36 @@
 # KeepMeFit
 
-An iOS fitness and nutrition tracking application built with SwiftUI.
+A meal companion for iOS. It keeps your recipes, plans the week's cooking and
+logs meals from that plan.
 
-## Getting Started
+The first phase, the recipe library, is in place. Planning, logging and the
+grocery catalogue come next.
 
-### Prerequisites
+## Requirements
 
-- Xcode 16.0 or later
-- iOS 18.0 or later
-- Swift 5.0 or later
+- Xcode 26 or later
+- iOS 26 or later
 
-### Installation
+Open `keepmefit.xcodeproj`, choose a simulator or device and press ⌘R.
 
-1. Clone the repository
-2. Open `keepmefit.xcodeproj` in Xcode
-3. Build and run the project (⌘R)
+## Layout
 
-## Project Structure
+| Path | Contents |
+| --- | --- |
+| `keepmefit/` | The SwiftUI app: SwiftData storage and screens |
+| `Packages/KeepMeFitCore/` | Recipe model, Mela import and tag suggestions, with tests |
 
+## Tests
+
+```sh
+swift test --package-path Packages/KeepMeFitCore
 ```
-keepmefit.xcodeproj/
-keepmefit/
-├── App/             # App entry point and navigation
-├── Assets.xcassets/
-├── Core/            # Design system and networking
-├── Features/        # Feature modules (Home, Add, Lab)
-├── Models/          # Data models
-└── Services/        # Business logic services
-```
+
+CI runs these tests and builds the app on every pull request.
+
+## Recipe import
+
+Tap Import and pick a `.melarecipe` or `.melarecipes` file. Recipes already in
+the library are skipped. Imported tags are suggestions until you review them.
+
+Do not commit real recipe exports: they hold other people's text and photos.
