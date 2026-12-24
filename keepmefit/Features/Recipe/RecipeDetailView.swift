@@ -48,7 +48,8 @@ struct RecipeDetailView: View {
             }
 
             if !recipe.nutrition.isEmpty {
-                Section("Nutrition per serving, as published") {
+                Section(recipe.nutritionIsEstimate
+                        ? "Nutrition per serving, estimated" : "Nutrition per serving, as published") {
                     nutritionRow("Calories", recipe.calories, unit: "kcal")
                     nutritionRow("Protein", recipe.protein, unit: "g")
                     nutritionRow("Carbs", recipe.carbs, unit: "g")
@@ -56,6 +57,8 @@ struct RecipeDetailView: View {
                     nutritionRow("Fiber", recipe.fiber, unit: "g")
                 }
             }
+
+            EstimateSection(recipe: recipe)
 
             Section {
                 Button("Delete recipe", role: .destructive) { isConfirmingDelete = true }

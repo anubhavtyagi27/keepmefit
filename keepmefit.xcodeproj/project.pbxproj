@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4B1A00042F20000000000004 /* KeepMeFitCloud in Frameworks */ = {isa = PBXBuildFile; productRef = 4B1A00052F20000000000005 /* KeepMeFitCloud */; };
 		4B1A00012F20000000000001 /* KeepMeFitCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4B1A00022F20000000000002 /* KeepMeFitCore */; };
 		5E0000000000000000000014 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5E0000000000000000000001 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -39,6 +40,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4B1A00012F20000000000001 /* KeepMeFitCore in Frameworks */,
+				4B1A00042F20000000000004 /* KeepMeFitCloud in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -94,6 +96,7 @@
 			name = keepmefit;
 			packageProductDependencies = (
 				4B1A00022F20000000000002 /* KeepMeFitCore */,
+				4B1A00052F20000000000005 /* KeepMeFitCloud */,
 			);
 			productName = keepmefit;
 			productReference = 44C1CCD62F17831500C35679 /* keepmefit.app */;
@@ -147,6 +150,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				4B1A00032F20000000000003 /* XCLocalSwiftPackageReference "Packages/KeepMeFitCore" */,
+				4B1A00062F20000000000006 /* XCLocalSwiftPackageReference "Packages/KeepMeFitCloud" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 44C1CCD72F17831500C35679 /* Products */;
@@ -477,12 +481,20 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/KeepMeFitCore;
 		};
+		4B1A00062F20000000000006 /* XCLocalSwiftPackageReference "Packages/KeepMeFitCloud" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/KeepMeFitCloud;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		4B1A00022F20000000000002 /* KeepMeFitCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = KeepMeFitCore;
+		};
+		4B1A00052F20000000000005 /* KeepMeFitCloud */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KeepMeFitCloud;
 		};
 /* End XCSwiftPackageProductDependency section */
 

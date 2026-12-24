@@ -5,6 +5,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(CloudSync.self) private var cloud
     @AppStorage("hasOnboarded") private var hasOnboarded = false
 
     @State private var sharedProduct: SharedText?
@@ -35,9 +36,15 @@ struct RootView: View {
         )) {} message: {
             Text("\(savedRecipe ?? "") is in your recipes. Check its details and tags.")
         }
-        .task { await handleShares() }
+        .task {
+            await handleShares()
+            await cloud.sync(context)
+        }
         .onChange(of: scenePhase) {
-            if scenePhase == .active { Task { await handleShares() } }
+            Task {
+                if scenePhase == .active { await handleShares() }
+                if scenePhase != .inactive { await cloud.sync(context) }
+            }
         }
     }
 

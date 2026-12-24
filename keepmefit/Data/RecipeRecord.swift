@@ -26,6 +26,8 @@ final class RecipeRecord {
     var carbs: Double?
     var fat: Double?
     var fiber: Double?
+    /// Whether the values above were worked out here rather than published.
+    var nutritionIsEstimate: Bool = false
     var mealSlotsRaw: [String]
     var dietRaw: String?
     var mainProteinRaw: String?
@@ -120,6 +122,7 @@ final class RecipeRecord {
         sourceURL = draft.sourceURL
         sourceName = draft.sourceName
         notes = draft.notes
+        if draft.nutrition != nutrition { nutritionIsEstimate = false }
         calories = draft.nutrition.calories
         protein = draft.nutrition.protein
         carbs = draft.nutrition.carbs

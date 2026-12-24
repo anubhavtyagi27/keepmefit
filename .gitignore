@@ -60,3 +60,4 @@ iOSInjectionProject/
 # Recipe exports
 *.melarecipe
 *.melarecipes
+.build/

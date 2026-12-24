@@ -49,6 +49,17 @@ final class CatalogueItem {
         addedAt = .now
     }
 
+    /// For a copy received from another device.
+    init(id: UUID, key: String, name: String, packSize: String, url: URL, storeRaw: String, addedAt: Date) {
+        self.id = id
+        self.key = key
+        self.name = name
+        self.packSize = packSize
+        self.url = url
+        self.storeRaw = storeRaw
+        self.addedAt = addedAt
+    }
+
     var store: Store { Store(rawValue: storeRaw) ?? .other }
 }
 
