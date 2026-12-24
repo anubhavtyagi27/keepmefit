@@ -31,6 +31,7 @@ struct WeekView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             List {
                 Section {
                     HStack {
@@ -68,7 +69,13 @@ struct WeekView: View {
                         Text(day.date().formatted(.dateTime.weekday(.wide).day().month()))
                             .foregroundStyle(day == today ? Color.accentColor : .secondary)
                     }
+                    .id(day)
                 }
+            }
+            // Days already gone are above; open at today.
+            .task(id: offset) {
+                guard week.contains(today), today != week.first else { return }
+                proxy.scrollTo(today, anchor: .top)
             }
             .navigationTitle("Week")
             .navigationDestination(for: RecipeRecord.self) { RecipeDetailView(recipe: $0) }
@@ -82,6 +89,7 @@ struct WeekView: View {
             }
             .onAppear {
                 if isPlanning { store.fill(week) }
+            }
             }
         }
     }
@@ -140,13 +148,17 @@ struct WeekView: View {
             }
             .tint(.primary)
         } else {
-            Button {
-                picking = LogTarget(day: day, slot: slot)
-            } label: {
-                row(slot, text: "Add", symbol: "plus")
+            if day < today {
+                row(slot, text: "Nothing logged", symbol: nil)
+                    .foregroundStyle(.tertiary)
+            } else {
+                Button {
+                    picking = LogTarget(day: day, slot: slot)
+                } label: {
+                    row(slot, text: "Add", symbol: "plus")
+                }
+                .tint(.secondary)
             }
-            .tint(.secondary)
-            .disabled(day < today)
         }
     }
 

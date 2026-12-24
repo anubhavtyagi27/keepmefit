@@ -155,7 +155,7 @@ struct LibraryView: View {
             if keys.isEmpty {
                 message = "\(recipe.title) is in your recipes."
             } else {
-                router.screen = .newIngredients(keys)
+                router.screen = .newIngredients(keys, savedTitle: recipe.title)
             }
         }
     }

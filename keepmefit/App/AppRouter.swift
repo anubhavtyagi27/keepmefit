@@ -14,20 +14,22 @@ final class AppRouter {
         case review
         case plan(weekOffset: Int)
         case log(LogTarget)
-        case newIngredients([String])
+        case newIngredients([String], savedTitle: String?)
 
         var id: String {
             switch self {
             case .review: "review"
             case .plan(let offset): "plan-\(offset)"
             case .log(let target): "log-\(target.id)"
-            case .newIngredients(let keys): "ingredients-\(keys.joined(separator: ","))"
+            case .newIngredients(let keys, _): "ingredients-\(keys.joined(separator: ","))"
             }
         }
     }
 
     var page = Page.today
     var screen: Screen?
+    /// A short note confirming what a quick entry did.
+    var notice: String?
 
     /// The week worth planning now: next week once the weekend has arrived.
     static func weekToPlan(today: Day = Day(.now)) -> Screen {

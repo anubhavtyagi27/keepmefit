@@ -29,7 +29,7 @@ struct TodayView: View {
     /// Planned meals from the past week that have probably happened.
     private var toReview: [PlanEntry] {
         entries.filter {
-            $0.status == .planned && $0.day.number >= today.number - 7
+            $0.status == .planned && $0.day <= today && $0.day.number >= today.number - 7
                 && $0.slot.isOver(on: $0.day, today: today, hour: hour)
                 && recipesByID[$0.recipeID] != nil
         }
@@ -47,6 +47,13 @@ struct TodayView: View {
     var body: some View {
         NavigationStack {
             List {
+                let earlier = toReview.count { $0.day < today }
+                if earlier > 0 {
+                    Button("\(earlier) earlier \(earlier == 1 ? "meal" : "meals") to confirm",
+                           systemImage: "clock.arrow.circlepath") {
+                        router.screen = .review
+                    }
+                }
                 if recipes.isEmpty {
                     Section {
                         Button("Add or import your recipes", systemImage: "square.and.arrow.down") {
@@ -63,6 +70,10 @@ struct TodayView: View {
                     }
                 }
 
+                ForEach(slotsToday, id: \.self) { slot in
+                    Section(slot.name) { slotRows(slot) }
+                }
+
                 if !toReview.isEmpty {
                     Section("Did you eat these?") {
                         ForEach(toReview) { entry in
@@ -76,10 +87,6 @@ struct TodayView: View {
                             }
                         }
                     }
-                }
-
-                ForEach(slotsToday, id: \.self) { slot in
-                    Section(slot.name) { slotRows(slot) }
                 }
 
                 balanceSection

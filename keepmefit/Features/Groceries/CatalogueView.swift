@@ -128,6 +128,11 @@ struct AddProductView: View {
                         Button(key.capitalized) { ingredient = key }
                     }
                     TextField("Pack size", text: $packSize)
+                } footer: {
+                    if link == nil || name.trimmingCharacters(in: .whitespaces).isEmpty
+                        || GroceryStore.key(for: ingredient) == nil {
+                        Text("To save, add the product link, its name and the ingredient it is.")
+                    }
                 }
             }
             .navigationTitle("Add product")

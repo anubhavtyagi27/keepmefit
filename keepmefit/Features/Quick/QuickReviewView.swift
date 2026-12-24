@@ -26,14 +26,6 @@ struct QuickReviewView: View {
         .sorted { ($0.dayNumber, $0.slot.order) < ($1.dayNumber, $1.slot.order) }
     }
 
-    /// Meals of today with nothing planned or logged.
-    private var open: [MealSlot] {
-        Preferences.planner.slots.sorted { $0.order < $1.order }.filter { slot in
-            !meals.contains { $0.day == today && $0.slot == slot }
-                && !entries.contains { $0.day == today && $0.slot == slot && $0.status != .swappedOut }
-        }
-    }
-
     var body: some View {
         NavigationStack {
             List {
@@ -53,13 +45,9 @@ struct QuickReviewView: View {
                         }
                     }
                 }
-                if !open.isEmpty {
-                    Section("Anything else today?") {
-                        ForEach(open, id: \.self) { slot in
-                            Button("Log \(slot.name.lowercased())", systemImage: "plus") {
-                                logging = LogTarget(day: today, slot: slot)
-                            }
-                        }
+                Section("Anything else today?") {
+                    Button("Log another meal or snack", systemImage: "plus") {
+                        logging = LogTarget(day: today, slot: .current())
                     }
                 }
             }

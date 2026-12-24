@@ -79,12 +79,14 @@ nonisolated final class NotificationHandler: NSObject, UNUserNotificationCenterD
         self.respond = respond
     }
 
+    // UIKit must hear back on the main thread, or it aborts.
+    @MainActor
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo
         let action = response.actionIdentifier
         let kind = info["kind"] as? String ?? ""
         let day = info["day"] as? Int ?? 0
-        await respond(action, kind, day)
+        respond(action, kind, day)
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter,

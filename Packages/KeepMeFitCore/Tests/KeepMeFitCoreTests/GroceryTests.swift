@@ -17,7 +17,9 @@ import Testing
         ("2 green chillies, slit", "green chilli"),
         ("2 Thai chilies, or to taste", "thai chilli"),
         ("1 cup cilantro leaves", "coriander leaves"),
-        ("6 small radishes", "radish")
+        ("6 small radishes", "radish"),
+        ("1 head broccoli", "broccoli"),
+        ("2 heads of lettuce", "lettuce")
     ])
     func ingredientNames(line: String, key: String) {
         #expect(IngredientName.key(for: line) == key)

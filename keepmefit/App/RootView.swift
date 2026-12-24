@@ -30,8 +30,8 @@ struct RootView: View {
             case .review: QuickReviewView()
             case .plan(let offset): WeekView(initialOffset: offset, isPlanning: true)
             case .log(let target): LogMealView(target: target)
-            case .newIngredients(let keys):
-                NavigationStack { NewIngredientsView(keys: keys) { router.screen = nil } }
+            case .newIngredients(let keys, let title):
+                NavigationStack { NewIngredientsView(keys: keys, savedTitle: title) { router.screen = nil } }
             }
         }
         .onOpenURL { router.open($0) }
@@ -48,7 +48,7 @@ struct RootView: View {
         ), presenting: savedRecipe) { recipe in
             let keys = GroceryStore(context: context).unknownIngredients(in: recipe.ingredients)
             if !keys.isEmpty {
-                Button("Check new ingredients") { router.screen = .newIngredients(keys) }
+                Button("Check new ingredients") { router.screen = .newIngredients(keys, savedTitle: nil) }
             }
             Button("OK", role: .cancel) {}
         } message: { recipe in

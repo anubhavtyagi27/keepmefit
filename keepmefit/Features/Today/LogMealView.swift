@@ -12,6 +12,7 @@ struct LogTarget: Identifiable, Equatable {
 struct LogMealView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppRouter.self) private var router
     @Query(sort: \RecipeRecord.title) private var recipes: [RecipeRecord]
     @Query(sort: \MealLog.loggedAt, order: .reverse) private var meals: [MealLog]
 
@@ -144,6 +145,7 @@ struct LogMealView: View {
     private func save(_ recipe: RecipeRecord?, title: String) {
         PlanStore(context: context).log(day: day, slot: slot, recipe: recipe,
                                         title: title, portions: portions)
+        router.notice = "Logged \(recipe?.title ?? title) for \(slot.name.lowercased())"
         dismiss()
     }
 }

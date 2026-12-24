@@ -9,7 +9,7 @@ public enum IngredientName {
         "lb", "lbs", "pound", "pounds", "cup", "cups", "tbsp", "tbspn", "tablespoon", "tablespoons", "tsp",
         "teaspoon", "teaspoons", "inch", "inches", "cm", "piece", "pieces", "clove", "cloves", "pinch",
         "handful", "bunch", "sprig", "sprigs", "slice", "slices", "can", "cans", "pack", "packet", "stalk",
-        "stalks", "tspn", "tbs", "चम्मच", "कप", "डेढ़", "आधा", "छोटा", "बड़ा", "बड़े", "मध्यम", "स्वादानुसार",
+        "stalks", "tspn", "tbs", "head", "heads", "चम्मच", "कप", "डेढ़", "आधा", "छोटा", "बड़ा", "बड़े", "मध्यम", "स्वादानुसार",
         "थोड़ी", "सी", "small", "medium", "large", "big", "whole", "half", "a", "an", "of", "few", "heaped"
     ]
 
