@@ -8,6 +8,7 @@ struct RecipeDetailView: View {
     let recipe: RecipeRecord
     @State private var isEditing = false
     @State private var isConfirmingDelete = false
+    @State private var isDeleting = false
 
     var body: some View {
         List {
@@ -21,7 +22,7 @@ struct RecipeDetailView: View {
             Section {
                 if !recipe.summary.isEmpty { Text(recipe.summary) }
                 if !recipe.servingsNote.isEmpty {
-                    LabeledContent("Makes", value: recipe.servingsNote)
+                    LabeledContent("Yield", value: recipe.servingsNote)
                 } else if let servings = recipe.servings {
                     LabeledContent("Serves", value: "\(servings)")
                 }
@@ -67,6 +68,7 @@ struct RecipeDetailView: View {
                    systemImage: recipe.isFavorite ? "heart.fill" : "heart") {
                 recipe.isFavorite.toggle()
                 recipe.updatedAt = .now
+                RecipeStore(context: context).save()
             }
             Button("Edit") { isEditing = true }
         }
@@ -74,15 +76,15 @@ struct RecipeDetailView: View {
             RecipeEditorView(recipe: recipe)
         }
         .confirmationDialog("Delete this recipe?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-            Button("Delete", role: .destructive, action: delete)
+            Button("Delete", role: .destructive) {
+                isDeleting = true
+                dismiss()
+            }
         }
-    }
-
-    private func delete() {
-        // Leave the screen first. Autosave commits the deletion afterwards, so the
-        // closing view never reads a recipe that is already gone from the store.
-        dismiss()
-        RecipeStore(context: context).delete(recipe)
+        // Delete once the screen is gone, so it never reads a removed recipe.
+        .onDisappear {
+            if isDeleting { RecipeStore(context: context).delete(recipe) }
+        }
     }
 
     @ViewBuilder

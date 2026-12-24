@@ -38,6 +38,7 @@ struct TagReviewView: View {
 }
 
 private struct TagReviewForm: View {
+    @Environment(\.modelContext) private var context
     let recipe: RecipeRecord
     let onSkip: () -> Void
     @State private var tags: RecipeTags
@@ -64,6 +65,7 @@ private struct TagReviewForm: View {
                     recipe.tags = tags
                     recipe.tagsReviewedAt = .now
                     recipe.updatedAt = .now
+                    RecipeStore(context: context).save()
                 }
                 .disabled(!tags.isComplete)
                 Button("Skip", action: onSkip)
