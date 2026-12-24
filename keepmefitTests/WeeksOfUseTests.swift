@@ -21,15 +21,14 @@ struct WeeksOfUseTests {
         }
     }
 
-    private func makeContext() throws -> ModelContext {
+    private func makeContainer() throws -> ModelContainer {
         let schema = Schema([
             RecipeRecord.self, RecipePhoto.self, PlanEntry.self, MealLog.self,
             PantryItem.self, CatalogueItem.self, ShoppingExtra.self
         ])
-        let container = try ModelContainer(
+        return try ModelContainer(
             for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true,
                                                             groupContainer: .none))
-        return container.mainContext
     }
 
     private func addRecipes(to context: ModelContext) {
@@ -75,7 +74,10 @@ struct WeeksOfUseTests {
         defer { UserDefaults.standard.set(saved, forKey: Preferences.plannerKey) }
         UserDefaults.standard.set(Preferences.data(for: PlannerSettings()), forKey: Preferences.plannerKey)
 
-        let context = try makeContext()
+        // A context does not keep its container alive, so hold it for the whole test.
+        let container = try makeContainer()
+        let context = container.mainContext
+        defer { withExtendedLifetime(container) {} }
         addRecipes(to: context)
         var dice = Dice(state: seed)
         let monday = Day(Date()).week[0]
