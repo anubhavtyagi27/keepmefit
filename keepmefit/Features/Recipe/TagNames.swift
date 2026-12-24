@@ -1,3 +1,4 @@
+import Foundation
 import KeepMeFitCore
 
 extension MealSlot {
