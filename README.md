@@ -32,7 +32,13 @@ Open `keepmefit.xcodeproj`, choose a simulator or device and press ⌘R.
 swift test --package-path Packages/KeepMeFitCore
 ```
 
-CI runs these tests and builds the app on every pull request.
+`keepmefitTests` runs eight weeks of made-up planning and logging on a
+simulator (⌘U in Xcode). CI runs all of these on every pull request.
+
+## Entry links
+
+`keepmefit://review`, `plan`, `log?slot=lunch`, `today` and `shopping` open the
+matching screen. Reminders use the same screens.
 
 ## Recipe import
 
