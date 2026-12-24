@@ -40,10 +40,28 @@ struct RecipeStore {
     func importWeb(_ url: URL) async -> String {
         let id = url.absoluteString
         if let known = context.all(RecipeRecord.self).first(where: { $0.importID == id }) {
+            // An earlier attempt may have saved only the link, so try again.
+            if known.ingredientsText.isEmpty, known.stepsText.isEmpty {
+                await fill(known, from: url)
+            }
             return known.title
         }
         let draft = await WebImporter().recipe(from: url)
         return insert(draft).title
+    }
+
+    /// Reads the page again for a recipe that has no content, keeping what the
+    /// person added themselves.
+    private func fill(_ record: RecipeRecord, from url: URL) async {
+        var draft = await WebImporter().recipe(from: url)
+        guard !draft.ingredients.isEmpty || !draft.steps.isEmpty else { return }
+        let current = record.draft
+        draft.notes = current.notes
+        draft.isFavorite = current.isFavorite
+        draft.createdAt = current.createdAt
+        if !current.photos.isEmpty { draft.photos = current.photos }
+        if record.tagsReviewedAt != nil { draft.tags = current.tags }
+        update(record, with: draft)
     }
 
     /// Reads a Mela export and adds the recipes that are not already here.
