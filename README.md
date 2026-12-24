@@ -3,8 +3,8 @@
 A meal companion for iOS. It keeps your recipes, plans the week's cooking and
 logs meals from that plan.
 
-The first phase, the recipe library, is in place. Planning, logging and the
-grocery catalogue come next.
+The recipe library, weekly planner, meal logging, pantry, shopping list and
+product catalogue are in place. Store carts, sync and publishing come later.
 
 ## Requirements
 
@@ -17,8 +17,8 @@ Open `keepmefit.xcodeproj`, choose a simulator or device and press ⌘R.
 
 | Path | Contents |
 | --- | --- |
-| `keepmefit/` | The SwiftUI app: SwiftData storage and screens |
-| `Packages/KeepMeFitCore/` | Recipe model, Mela import and tag suggestions, with tests |
+| `keepmefit/` | The SwiftUI app: SwiftData storage, screens and Apple Health |
+| `Packages/KeepMeFitCore/` | Recipe model, Mela import, planner and grocery logic, with tests |
 
 ## Tests
 

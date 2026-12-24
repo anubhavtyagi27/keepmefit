@@ -186,7 +186,7 @@ struct RecipeEditorView: View {
         }
         // The person has just seen the tags, so complete ones count as confirmed.
         saved.tagsReviewedAt = draft.tags.isComplete ? .now : nil
-        store.save()
+        context.saveNow()
         dismiss()
     }
 }

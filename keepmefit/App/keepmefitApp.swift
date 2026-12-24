@@ -5,8 +5,11 @@ import SwiftUI
 struct keepmefitApp: App {
     var body: some Scene {
         WindowGroup {
-            LibraryView()
+            RootView()
         }
-        .modelContainer(for: [RecipeRecord.self, RecipePhoto.self])
+        .modelContainer(for: [
+            RecipeRecord.self, RecipePhoto.self, PlanEntry.self, MealLog.self,
+            PantryItem.self, CatalogueItem.self, ShoppingExtra.self
+        ])
     }
 }

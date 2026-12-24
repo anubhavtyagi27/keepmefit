@@ -65,7 +65,7 @@ private struct TagReviewForm: View {
                     recipe.tags = tags
                     recipe.tagsReviewedAt = .now
                     recipe.updatedAt = .now
-                    RecipeStore(context: context).save()
+                    context.saveNow()
                 }
                 .disabled(!tags.isComplete)
                 Button("Skip", action: onSkip)

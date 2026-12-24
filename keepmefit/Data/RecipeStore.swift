@@ -1,6 +1,5 @@
 import Foundation
 import KeepMeFitCore
-import OSLog
 import SwiftData
 
 /// Writes to the recipe library.
@@ -10,7 +9,7 @@ struct RecipeStore {
     @discardableResult
     func insert(_ draft: RecipeDraft) -> RecipeRecord {
         let record = add(draft)
-        save()
+        context.saveNow()
         return record
     }
 
@@ -28,24 +27,13 @@ struct RecipeStore {
         if photosChanged {
             replacePhotos(of: record, with: draft.photos)
         }
-        save()
+        context.saveNow()
     }
 
     func delete(_ record: RecipeRecord) {
+        PlanStore(context: context).forget(recipeID: record.id)
         context.delete(record)
-        save()
-    }
-
-    /// Writes pending changes now. Autosave can lag by many seconds, long enough
-    /// for a crash or a force quit to undo what the person just did.
-    func save() {
-        do {
-            try context.save()
-        } catch {
-            // The changes stay in the context, so autosave tries again.
-            Logger(subsystem: "com.anubhav.keepmefit", category: "store")
-                .error("Could not save: \(error)")
-        }
+        context.saveNow()
     }
 
     /// Reads a Mela export and adds the recipes that are not already here.

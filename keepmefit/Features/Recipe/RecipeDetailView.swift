@@ -68,7 +68,7 @@ struct RecipeDetailView: View {
                    systemImage: recipe.isFavorite ? "heart.fill" : "heart") {
                 recipe.isFavorite.toggle()
                 recipe.updatedAt = .now
-                RecipeStore(context: context).save()
+                context.saveNow()
             }
             Button("Edit") { isEditing = true }
         }
