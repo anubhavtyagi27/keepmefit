@@ -49,18 +49,21 @@ struct CookingView: View {
         .safeAreaBar(edge: .bottom) {
             GlassEffectContainer(spacing: 12) {
                 VStack(spacing: 12) {
-                    if let ends = session.timerEnds, ends > .now {
-                        Text(timerInterval: Date.now...ends)
-                            .font(.largeTitle.monospacedDigit())
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 8)
-                            .glassEffect()
-                    } else if let minutes = StepTimer.minutes(in: session.steps[session.index]) {
-                        Button("Time \(minutes) min", systemImage: "timer") {
-                            Task { await cooking.startTimer(minutes: minutes) }
+                    // Redraws when the time runs out, so that the button comes back.
+                    TimelineView(.explicit([session.timerEnds ?? .distantPast])) { _ in
+                        if let ends = session.timerEnds, ends > .now {
+                            Text(timerInterval: Date.now...ends)
+                                .font(.largeTitle.monospacedDigit())
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 24)
+                                .padding(.vertical, 8)
+                                .glassEffect()
+                        } else if let minutes = StepTimer.minutes(in: session.steps[session.index]) {
+                            Button("Time \(minutes) min", systemImage: "timer") {
+                                Task { await cooking.startTimer(minutes: minutes) }
+                            }
+                            .buttonStyle(.glass)
                         }
-                        .buttonStyle(.glass)
                     }
                     HStack(spacing: 12) {
                         Button("Back", systemImage: "chevron.left") { Task { await cooking.move(-1) } }

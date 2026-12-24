@@ -3,6 +3,7 @@ import Foundation
 import KeepMeFitCore
 import Observation
 import OSLog
+import UserNotifications
 
 /// The cooking in progress. It is saved, so that the Dynamic Island buttons
 /// still work after the app has been closed.
@@ -17,6 +18,7 @@ final class Cooking {
     }
 
     private static let key = "cookingSession"
+    private static let timerAlert = "cookingTimer"
     private(set) var session: Session?
 
     init() {
@@ -26,7 +28,17 @@ final class Cooking {
 
     func start(recipeID: UUID, title: String, steps: [String]) {
         guard !steps.isEmpty else { return }
-        if session?.recipeID == recipeID { return }
+        // The same recipe keeps its place, picks up any edits and brings back a dismissed activity.
+        if var current = session, current.recipeID == recipeID {
+            current.title = title
+            current.steps = steps
+            current.index = min(current.index, steps.count - 1)
+            session = current
+            save()
+            let isShowing = !Activity<CookingAttributes>.activities.isEmpty
+            Task { await showActivity(restart: !isShowing) }
+            return
+        }
         session = Session(recipeID: recipeID, title: title, steps: steps)
         save()
         Task { await showActivity(restart: true) }
@@ -44,6 +56,7 @@ final class Cooking {
     }
 
     func startTimer(minutes: Int) async {
+        _ = await Reminders.requestPermission()
         session?.timerEnds = .now.addingTimeInterval(Double(minutes) * 60)
         save()
         await showActivity(restart: false)
@@ -83,5 +96,23 @@ final class Cooking {
 
     private func save() {
         UserDefaults.standard.set(session.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.key)
+        Self.scheduleTimerAlert()
+    }
+
+    /// The phone rings for a running timer, even locked or with the app closed.
+    static func scheduleTimerAlert() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [timerAlert])
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let session = try? JSONDecoder().decode(Session.self, from: data),
+              let ends = session.timerEnds, ends > .now else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "Time is up"
+        content.body = "\(session.title), step \(session.index + 1)"
+        content.sound = .default
+        content.interruptionLevel = .active
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(ends.timeIntervalSinceNow, 1),
+                                                        repeats: false)
+        center.add(UNNotificationRequest(identifier: timerAlert, content: content, trigger: trigger))
     }
 }

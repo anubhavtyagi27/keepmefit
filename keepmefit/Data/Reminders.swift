@@ -50,6 +50,7 @@ enum Reminders {
 
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
+        Cooking.scheduleTimerAlert()
         for reminder in reminders {
             let content = UNMutableNotificationContent()
             content.title = reminder.title

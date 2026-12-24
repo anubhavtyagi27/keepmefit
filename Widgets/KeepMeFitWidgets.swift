@@ -85,7 +85,7 @@ struct TodayWidgetView: View {
                     } else {
                         ForEach(entry.waiting.prefix(3)) { meal in
                             HStack {
-                                label(meal)
+                                label(meal, lines: 1)
                                 Spacer()
                                 Button(intent: AteMealIntent(meal: meal.id)) {
                                     Label("Ate it", systemImage: "checkmark")
@@ -101,6 +101,12 @@ struct TodayWidgetView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if let meal = entry.next {
                         label(meal)
+                        if family == .systemSmall {
+                            Spacer(minLength: 0)
+                            Button("Ate it", systemImage: "checkmark", intent: AteMealIntent(meal: meal.id))
+                                .font(.caption)
+                                .tint(.green)
+                        }
                     } else {
                         empty
                     }
@@ -111,14 +117,14 @@ struct TodayWidgetView: View {
         .widgetURL(URL(string: entry.waiting.isEmpty ? "keepmefit://plan" : "keepmefit://today"))
     }
 
-    private func label(_ meal: Glance.Meal) -> some View {
+    private func label(_ meal: Glance.Meal, lines: Int = 2) -> some View {
         VStack(alignment: .leading) {
             Text(meal.isLeftover ? "\(meal.slot) · leftovers" : meal.slot)
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Text(meal.title)
                 .font(.headline)
-                .lineLimit(2)
+                .lineLimit(lines)
                 .widgetAccentable()
         }
     }
