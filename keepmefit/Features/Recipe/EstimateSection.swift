@@ -1,4 +1,5 @@
 import KeepMeFitCloud
+import KeepMeFitCore
 import SwiftData
 import SwiftUI
 
