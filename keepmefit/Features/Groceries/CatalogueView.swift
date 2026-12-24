@@ -34,13 +34,18 @@ struct CatalogueView: View {
     }
 }
 
-private struct AddProductView: View {
+struct AddProductView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var shared = ""
-    @State private var name = ""
+    @State private var shared: String
+    @State private var name: String
     @State private var ingredient = ""
     @State private var packSize = ""
+
+    init(sharedText: String = "") {
+        _shared = State(initialValue: sharedText)
+        _name = State(initialValue: ProductLink(sharedText: sharedText)?.suggestedName ?? "")
+    }
 
     private var link: ProductLink? { ProductLink(sharedText: shared) }
 

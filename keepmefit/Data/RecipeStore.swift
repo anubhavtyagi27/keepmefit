@@ -36,6 +36,16 @@ struct RecipeStore {
         context.saveNow()
     }
 
+    /// Saves a recipe from a web link, unless it is already here. Returns its title.
+    func importWeb(_ url: URL) async -> String {
+        let id = url.absoluteString
+        if let known = context.all(RecipeRecord.self).first(where: { $0.importID == id }) {
+            return known.title
+        }
+        let draft = await WebImporter().recipe(from: url)
+        return insert(draft).title
+    }
+
     /// Reads a Mela export and adds the recipes that are not already here.
     /// Returns a sentence describing what happened.
     func importMela(from url: URL) async throws -> String {
@@ -64,6 +74,6 @@ struct RecipeStore {
 
     private func replacePhotos(of record: RecipeRecord, with photos: [Data]) {
         record.photos.forEach(context.delete)
-        record.photos = photos.enumerated().map { RecipePhoto(data: $0.element, position: $0.offset) }
+        record.photos = photos.enumerated().map { RecipePhoto(data: PhotoScaler.scaled($0.element), position: $0.offset) }
     }
 }

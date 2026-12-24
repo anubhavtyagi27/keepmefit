@@ -16,6 +16,8 @@ struct LibraryView: View {
     @State private var isImporting = false
     @State private var isImportRunning = false
     @State private var isReviewing = false
+    @State private var isAddingLink = false
+    @State private var link = ""
     @State private var message: String?
 
     private static let melaTypes = ["melarecipe", "melarecipes"].compactMap { UTType(filenameExtension: $0) }
@@ -77,7 +79,10 @@ struct LibraryView: View {
                     } else {
                         Button("Import", systemImage: "square.and.arrow.down") { isImporting = true }
                     }
-                    Button("New recipe", systemImage: "plus") { isAdding = true }
+                    Menu("Add", systemImage: "plus") {
+                        Button("New recipe", systemImage: "square.and.pencil") { isAdding = true }
+                        Button("From a web link", systemImage: "link") { isAddingLink = true }
+                    }
                 }
             }
             .sheet(isPresented: $isAdding) { RecipeEditorView() }
@@ -87,6 +92,14 @@ struct LibraryView: View {
                 case .success(let url): runImport(url)
                 case .failure(let error): message = error.localizedDescription
                 }
+            }
+            .alert("Add from a link", isPresented: $isAddingLink) {
+                TextField("https://", text: $link)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button("Add") { addFromLink() }
+                Button("Cancel", role: .cancel) { link = "" }
             }
             .alert("Import", isPresented: Binding(
                 get: { message != nil }, set: { if !$0 { message = nil } }
@@ -124,6 +137,20 @@ struct LibraryView: View {
                 ForEach(Diet.allCases, id: \.self) { Text($0.name).tag(Diet?.some($0)) }
             }
             Toggle("Favourites only", isOn: $favoritesOnly)
+        }
+    }
+
+    private func addFromLink() {
+        defer { link = "" }
+        guard let url = LinkClassifier.webURL(link) else {
+            message = "That is not a full web address."
+            return
+        }
+        isImportRunning = true
+        Task {
+            let title = await RecipeStore(context: context).importWeb(url)
+            isImportRunning = false
+            message = "\(title) is in your recipes."
         }
     }
 
