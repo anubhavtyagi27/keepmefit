@@ -5,6 +5,8 @@ import SwiftUI
 struct RecipeDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(Cooking.self) private var cooking
+    @State private var isCooking = false
     let recipe: RecipeRecord
     @State private var isEditing = false
     @State private var isConfirmingDelete = false
@@ -75,6 +77,20 @@ struct RecipeDetailView: View {
             }
             Button("Edit") { isEditing = true }
         }
+        .safeAreaBar(edge: .bottom) {
+            let steps = recipe.steps.filter { !$0.isHeading }.map(\.text)
+            if !steps.isEmpty {
+                Button(cooking.session?.recipeID == recipe.id ? "Continue cooking" : "Start cooking",
+                       systemImage: "frying.pan") {
+                    cooking.start(recipeID: recipe.id, title: recipe.title, steps: steps)
+                    isCooking = true
+                }
+                .buttonStyle(.glassProminent)
+                .controlSize(.large)
+                .padding(.bottom, 8)
+            }
+        }
+        .fullScreenCover(isPresented: $isCooking) { CookingView() }
         .sheet(isPresented: $isEditing) {
             RecipeEditorView(recipe: recipe)
         }

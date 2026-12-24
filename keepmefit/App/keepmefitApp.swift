@@ -8,6 +8,7 @@ struct keepmefitApp: App {
     @State private var cloud = CloudSync()
     @State private var router: AppRouter
     private let notifications: NotificationHandler
+    @State private var cooking: Cooking
 
     init() {
         let router = AppRouter()
@@ -18,6 +19,18 @@ struct keepmefitApp: App {
         }
         UNUserNotificationCenter.current().delegate = notifications
         Reminders.registerActions()
+
+        // Widgets, Control Center, Siri and the Dynamic Island act through these.
+        let cooking = Cooking()
+        _cooking = State(initialValue: cooking)
+        AppActions.open = { router.open($0) }
+        AppActions.moveStep = { await cooking.move($0) }
+        AppActions.ate = { id in
+            let context = Self.container.mainContext
+            let store = PlanStore(context: context)
+            context.all(PlanEntry.self).filter { $0.id == id }.forEach(store.confirmEaten)
+            Outside.refresh(context)
+        }
     }
 
     private static func answer(action: String, kind: String, day: Day, router: AppRouter) {
@@ -26,7 +39,7 @@ struct keepmefitApp: App {
             PlanStore(context: context).confirmAll(context.all(PlanEntry.self).filter {
                 $0.day == day && $0.status == .planned
             })
-            Reminders.reschedule(context)
+            Outside.refresh(context)
             return
         }
         switch Reminder.Kind(rawValue: kind) {
@@ -41,6 +54,7 @@ struct keepmefitApp: App {
             RootView()
                 .environment(cloud)
                 .environment(router)
+                .environment(cooking)
         }
         .modelContainer(Self.container)
     }

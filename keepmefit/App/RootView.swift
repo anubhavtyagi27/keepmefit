@@ -25,6 +25,7 @@ struct RootView: View {
             Tab("Recipes", systemImage: "book", value: AppRouter.Page.recipes) { LibraryView() }
             Tab("Groceries", systemImage: "basket", value: AppRouter.Page.groceries) { GroceriesView() }
         }
+        .tabBarMinimizeBehavior(.onScrollDown)
         .sheet(item: $router.screen) { screen in
             switch screen {
             case .review: QuickReviewView()
@@ -57,14 +58,14 @@ struct RootView: View {
         .task {
             await handleShares()
             await cloud.sync(context)
-            Reminders.reschedule(context)
+            Outside.refresh(context)
         }
         .onChange(of: scenePhase) {
             Task {
                 if scenePhase == .active { await handleShares() }
                 if scenePhase != .inactive {
                     await cloud.sync(context)
-                    Reminders.reschedule(context)
+                    Outside.refresh(context)
                 }
             }
         }

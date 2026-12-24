@@ -8,6 +8,10 @@ product catalogue are in place. Accounts, sync and nutrition estimates switch on
 once a server is set up (see [supabase/README.md](supabase/README.md)). Store
 carts come later.
 
+## Outside the app
+
+Widgets (today's meals, shopping list), a cooking Live Activity in the Dynamic Island, Control Center buttons and Siri shortcuts. `Shared/` is compiled into both the app and `Widgets/`.
+
 ## Requirements
 
 - Xcode 26 or later

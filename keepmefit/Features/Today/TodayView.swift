@@ -4,6 +4,8 @@ import SwiftUI
 
 /// What to cook today, and the past meals still waiting for a yes or no.
 struct TodayView: View {
+    @Environment(Cooking.self) private var cooking
+    @State private var isCooking = false
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AppRouter.self) private var router
@@ -47,6 +49,12 @@ struct TodayView: View {
     var body: some View {
         NavigationStack {
             List {
+                if let session = cooking.session {
+                    Button("Continue cooking \(session.title), step \(session.index + 1) of \(session.steps.count)",
+                           systemImage: "frying.pan") {
+                        isCooking = true
+                    }
+                }
                 let earlier = toReview.count { $0.day < today }
                 if earlier > 0 {
                     Button("\(earlier) earlier \(earlier == 1 ? "meal" : "meals") to confirm",
@@ -91,6 +99,7 @@ struct TodayView: View {
 
                 balanceSection
             }
+            .fullScreenCover(isPresented: $isCooking) { CookingView() }
             .navigationTitle("Today")
             .navigationDestination(for: RecipeRecord.self) { RecipeDetailView(recipe: $0) }
             .toolbar {
