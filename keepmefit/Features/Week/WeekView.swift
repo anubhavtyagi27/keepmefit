@@ -92,7 +92,16 @@ struct WeekView: View {
         let entry = entries.first { $0.day == day && $0.slot == slot && $0.status == .planned }
 
         if !logged.isEmpty {
-            row(slot, text: logged.map(\.title).joined(separator: ", "), symbol: "checkmark.circle.fill")
+            Menu {
+                ForEach(logged) { meal in
+                    Button("Undo \(meal.title)", systemImage: "arrow.uturn.backward", role: .destructive) {
+                        store.delete(meal)
+                    }
+                }
+            } label: {
+                row(slot, text: logged.map(\.title).joined(separator: ", "), symbol: "checkmark.circle.fill")
+            }
+            .tint(.primary)
         } else if let entry, let recipe = recipesByID[entry.recipeID] {
             Menu {
                 Button("Change recipe", systemImage: "arrow.left.arrow.right") {

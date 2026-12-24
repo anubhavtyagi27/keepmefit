@@ -140,7 +140,7 @@ struct TodayView: View {
         let atHome = Set(pantry.map(\.state).filter { Reorder.isAtHome($0, today: today) }.map(\.key))
         let missing = IngredientName.keys(for: recipe.ingredients)
             .subtracting(IngredientName.staples).subtracting(atHome)
-        if !missing.isEmpty { parts.append("\(missing.count) ingredients not in pantry") }
+        if !missing.isEmpty { parts.append("\(missing.count) \(missing.count == 1 ? "ingredient" : "ingredients") not in pantry") }
         return parts.isEmpty ? "Ready to cook" : parts.joined(separator: " · ")
     }
 
@@ -161,7 +161,9 @@ struct TodayView: View {
                     LabeledContent("Protein per meal", value: "\(Int(protein)) g")
                 }
                 if balance.averageCalories != nil, balance.measuredMeals < balance.meals {
-                    Text("Averages cover the \(balance.measuredMeals) meals with published nutrition.")
+                    Text(balance.measuredMeals == 1
+                     ? "Averages cover the 1 meal with published nutrition."
+                     : "Averages cover the \(balance.measuredMeals) meals with published nutrition.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
