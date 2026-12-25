@@ -15,6 +15,8 @@ final class Cooking {
         var steps: [String]
         var index = 0
         var timerEnds: Date?
+        /// Starts at 1. The timer keeps running while other steps are read.
+        var timerStep: Int?
     }
 
     private static let key = "cookingSession"
@@ -49,7 +51,8 @@ final class Cooking {
         let index = min(max(current.index + offset, 0), current.steps.count - 1)
         guard index != current.index else { return }
         current.index = index
-        current.timerEnds = nil
+        // A finished timer goes away with its step.
+        if let ends = current.timerEnds, ends <= .now { current.timerEnds = nil }
         session = current
         save()
         await showActivity(restart: false)
@@ -57,7 +60,10 @@ final class Cooking {
 
     func startTimer(minutes: Int) async {
         _ = await Reminders.requestPermission()
-        session?.timerEnds = .now.addingTimeInterval(Double(minutes) * 60)
+        guard var current = session else { return }
+        current.timerEnds = .now.addingTimeInterval(Double(minutes) * 60)
+        current.timerStep = current.index + 1
+        session = current
         save()
         await showActivity(restart: false)
     }
@@ -76,7 +82,8 @@ final class Cooking {
             step: session.index + 1, stepCount: session.steps.count,
             // Activities have a small size limit.
             instruction: String(session.steps[session.index].prefix(300)), timerEnds: session.timerEnds)
-        let content = ActivityContent(state: state, staleDate: .now.addingTimeInterval(4 * 3600))
+        // Going stale when the timer ends is what redraws the activity while the app is closed.
+        let content = ActivityContent(state: state, staleDate: session.timerEnds ?? .now.addingTimeInterval(4 * 3600))
 
         if !restart, let activity = Activity<CookingAttributes>.activities.first {
             await activity.update(content)
@@ -108,7 +115,7 @@ final class Cooking {
               let ends = session.timerEnds, ends > .now else { return }
         let content = UNMutableNotificationContent()
         content.title = "Time is up"
-        content.body = "\(session.title), step \(session.index + 1)"
+        content.body = "\(session.title), step \(session.timerStep ?? session.index + 1)"
         content.sound = .default
         content.interruptionLevel = .active
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(ends.timeIntervalSinceNow, 1),

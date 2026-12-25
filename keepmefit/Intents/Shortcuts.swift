@@ -19,13 +19,13 @@ nonisolated struct KeepMeFitShortcuts: AppShortcutsProvider {
         AppShortcut(intent: TodaysMenuIntent(),
                     phrases: ["What's cooking in \(.applicationName)", "What's for dinner in \(.applicationName)"],
                     shortTitle: "Today's menu", systemImageName: "fork.knife")
-        AppShortcut(intent: OpenScreenIntent(screen: .log),
+        AppShortcut(intent: OpenLogIntent(),
                     phrases: ["Log a meal in \(.applicationName)"],
                     shortTitle: "Log a meal", systemImageName: "plus.circle")
-        AppShortcut(intent: OpenScreenIntent(screen: .review),
+        AppShortcut(intent: OpenCheckInIntent(),
                     phrases: ["Check in with \(.applicationName)"],
                     shortTitle: "Check in", systemImageName: "checkmark.circle")
-        AppShortcut(intent: OpenScreenIntent(screen: .shopping),
+        AppShortcut(intent: OpenShoppingIntent(),
                     phrases: ["Show my \(.applicationName) shopping list"],
                     shortTitle: "Shopping list", systemImageName: "basket")
     }

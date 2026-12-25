@@ -118,14 +118,25 @@ struct WeekView: View {
         let entry = entries.first { $0.day == day && $0.slot == slot && $0.status == .planned }
 
         if !logged.isEmpty {
+            // A slot can hold several dishes, so say which are still to be eaten.
+            let pending = entries.filter { $0.day == day && $0.slot == slot && $0.status == .planned }
+                .compactMap { entry in recipesByID[entry.recipeID].map { (entry: entry, title: $0.title) } }
             Menu {
+                if slot.isOver(on: day, today: today, hour: Calendar.current.component(.hour, from: .now)) {
+                    ForEach(pending, id: \.entry.id) { item in
+                        Button("Ate \(item.title)", systemImage: "checkmark") { store.confirmEaten(item.entry) }
+                    }
+                }
                 ForEach(logged) { meal in
                     Button("Undo \(meal.title)", systemImage: "arrow.uturn.backward", role: .destructive) {
                         store.delete(meal)
                     }
                 }
             } label: {
-                row(slot, text: logged.map(\.title).joined(separator: ", "), symbol: "checkmark.circle.fill")
+                let eaten = logged.map(\.title).joined(separator: ", ")
+                let left = pending.map(\.title).joined(separator: ", ")
+                row(slot, text: left.isEmpty ? eaten : "\(eaten)\nStill planned: \(left)",
+                    symbol: "checkmark.circle.fill")
             }
             .tint(.primary)
         } else if let entry, let recipe = recipesByID[entry.recipeID] {

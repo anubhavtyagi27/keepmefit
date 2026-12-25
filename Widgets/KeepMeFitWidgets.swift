@@ -79,19 +79,20 @@ struct TodayWidgetView: View {
             case .accessoryInline:
                 Text(entry.next.map { "\($0.slot): \($0.title)" } ?? "Nothing planned")
             case .systemMedium:
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
                     if entry.waiting.isEmpty {
                         empty
                     } else {
                         ForEach(entry.waiting.prefix(3)) { meal in
                             HStack {
-                                label(meal, lines: 1)
+                                label(meal, lines: 1, titleFont: .subheadline.bold())
                                 Spacer()
                                 Button(intent: AteMealIntent(meal: meal.id)) {
                                     Label("Ate it", systemImage: "checkmark")
                                         .labelStyle(.iconOnly)
                                 }
                                 .tint(.green)
+                                .controlSize(.small)
                             }
                         }
                     }
@@ -117,13 +118,13 @@ struct TodayWidgetView: View {
         .widgetURL(URL(string: entry.waiting.isEmpty ? "keepmefit://plan" : "keepmefit://today"))
     }
 
-    private func label(_ meal: Glance.Meal, lines: Int = 2) -> some View {
-        VStack(alignment: .leading) {
+    private func label(_ meal: Glance.Meal, lines: Int = 2, titleFont: Font = .headline) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             Text(meal.isLeftover ? "\(meal.slot) · leftovers" : meal.slot)
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Text(meal.title)
-                .font(.headline)
+                .font(titleFont)
                 .lineLimit(lines)
                 .widgetAccentable()
         }

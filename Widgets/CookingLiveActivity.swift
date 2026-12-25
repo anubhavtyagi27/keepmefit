@@ -6,7 +6,8 @@ import WidgetKit
 struct CookingLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: CookingAttributes.self) { context in
-            VStack(alignment: .leading, spacing: 8) {
+            // The Lock Screen stops at 160 points, so keep the chrome small enough for the step to wrap.
+            VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Label(context.attributes.title, systemImage: "frying.pan")
                         .font(.headline)
@@ -16,10 +17,13 @@ struct CookingLiveActivity: Widget {
                         .foregroundStyle(.secondary)
                 }
                 Text(context.state.instruction)
+                    .font(.subheadline)
                     .lineLimit(3)
-                controls(context.state)
+                    .fixedSize(horizontal: false, vertical: true)
+                controls(context.state, isStale: context.isStale)
             }
-            .padding()
+            .padding(.horizontal)
+            .padding(.vertical, 12)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -37,8 +41,9 @@ struct CookingLiveActivity: Widget {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(context.state.instruction)
                             .font(.subheadline)
-                            .lineLimit(3)
-                        controls(context.state)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                        controls(context.state, isStale: context.isStale)
                     }
                 }
             } compactLeading: {
@@ -62,7 +67,7 @@ struct CookingLiveActivity: Widget {
         }
     }
 
-    private func controls(_ state: CookingAttributes.ContentState) -> some View {
+    private func controls(_ state: CookingAttributes.ContentState, isStale: Bool) -> some View {
         HStack {
             Button(intent: CookingStepIntent(offset: -1)) {
                 Label("Back", systemImage: "chevron.left")
@@ -73,11 +78,17 @@ struct CookingLiveActivity: Widget {
             }
             .disabled(state.step == state.stepCount)
             Spacer()
-            if let ends = state.timerEnds, ends > .now {
-                Text(timerInterval: Date.now...ends)
-                    .font(.title3.monospacedDigit())
-                    .multilineTextAlignment(.trailing)
+            if let ends = state.timerEnds {
+                if isStale || ends <= .now {
+                    Text("Time is up").font(.headline)
+                } else {
+                    Text(timerInterval: Date.now...ends)
+                        .font(.title3.monospacedDigit())
+                        .multilineTextAlignment(.trailing)
+                }
             }
         }
+        .controlSize(.small)
+        .tint(.green)
     }
 }

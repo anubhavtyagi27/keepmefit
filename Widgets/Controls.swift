@@ -6,7 +6,7 @@ import WidgetKit
 struct LogControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "control.log") {
-            ControlWidgetButton(action: OpenScreenIntent(screen: .log)) {
+            ControlWidgetButton(action: OpenLogIntent()) {
                 Label("Log a meal", systemImage: "fork.knife.circle")
             }
         }
@@ -17,7 +17,7 @@ struct LogControl: ControlWidget {
 struct CheckInControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "control.review") {
-            ControlWidgetButton(action: OpenScreenIntent(screen: .review)) {
+            ControlWidgetButton(action: OpenCheckInIntent()) {
                 Label("Check in", systemImage: "checkmark.circle")
             }
         }
@@ -28,7 +28,7 @@ struct CheckInControl: ControlWidget {
 struct ShoppingControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "control.shopping") {
-            ControlWidgetButton(action: OpenScreenIntent(screen: .shopping)) {
+            ControlWidgetButton(action: OpenShoppingIntent()) {
                 Label("Shopping list", systemImage: "basket")
             }
         }

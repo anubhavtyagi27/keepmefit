@@ -52,31 +52,41 @@ nonisolated struct CookingStepIntent: LiveActivityIntent {
 }
 
 /// Screens that can be opened from Control Center, Siri, Spotlight or the Action button.
-nonisolated enum QuickScreen: String, AppEnum {
-    case log, review, plan, shopping
-
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Screen"
-    static let caseDisplayRepresentations: [QuickScreen: DisplayRepresentation] = [
-        .log: "Log a meal", .review: "Check in", .plan: "Plan the week", .shopping: "Shopping list"
-    ]
+/// One intent for each: an `AppEnum` parameter arrived empty in the app on iOS 26.5.
+@MainActor
+private func openScreen(_ name: String) {
+    if let url = URL(string: "keepmefit://\(name)") { AppActions.open(url) }
 }
 
-nonisolated struct OpenScreenIntent: AppIntent {
-    static let title: LocalizedStringResource = "Open a KeepMeFit screen"
+nonisolated struct OpenLogIntent: AppIntent {
+    static let title: LocalizedStringResource = "Log a meal"
     static let openAppWhenRun = true
-
-    @Parameter(title: "Screen")
-    var screen: QuickScreen
-
-    init() {}
-
-    init(screen: QuickScreen) {
-        self.screen = screen
-    }
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        if let url = URL(string: "keepmefit://\(screen.rawValue)") { AppActions.open(url) }
+        openScreen("log")
+        return .result()
+    }
+}
+
+nonisolated struct OpenCheckInIntent: AppIntent {
+    static let title: LocalizedStringResource = "Meal check-in"
+    static let openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        openScreen("review")
+        return .result()
+    }
+}
+
+nonisolated struct OpenShoppingIntent: AppIntent {
+    static let title: LocalizedStringResource = "Show the shopping list"
+    static let openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        openScreen("shopping")
         return .result()
     }
 }
