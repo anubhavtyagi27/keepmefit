@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- From the Supabase project's API settings. Leave empty to turn accounts and sync off.
+	     The publishable key is meant to ship in apps; never put the secret key here. -->
+	<key>SupabaseURL</key>
+	<string></string>
+	<key>SupabasePublishableKey</key>
+	<string></string>
+</dict>
+</plist>

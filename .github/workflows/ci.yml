@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core tests
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path Packages/KeepMeFitCore
+
+  app:
+    name: Build iOS app
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the app tests on a simulator
+        run: |
+          xcodebuild test \
+            -project keepmefit.xcodeproj \
+            -scheme keepmefit \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            CODE_SIGNING_ALLOWED=NO
+
+  server:
+    name: Server tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migration and access rules
+        run: supabase/tests/run.sh
+      - name: Edge Functions
+        run: supabase/functions/deno.sh
