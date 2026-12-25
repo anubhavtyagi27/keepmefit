@@ -26,6 +26,12 @@ struct QuickReviewView: View {
         .sorted { ($0.dayNumber, $0.slot.order) < ($1.dayNumber, $1.slot.order) }
     }
 
+    /// The waiting meals whose time has passed.
+    private var over: [PlanEntry] {
+        let hour = Calendar.current.component(.hour, from: .now)
+        return waiting.filter { $0.slot.isOver(on: $0.day, today: today, hour: hour) }
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -38,9 +44,11 @@ struct QuickReviewView: View {
                                 logging = LogTarget(day: entry.day, slot: entry.slot)
                             }
                         }
-                        if waiting.count > 1 {
-                            Button("Ate all as planned", systemImage: "checkmark.circle") {
-                                PlanStore(context: context).confirmAll(waiting)
+                        if over.count > 1 {
+                            // Later meals stay listed, to be answered one by one.
+                            Button(over.count == waiting.count ? "Ate all as planned" : "Ate all so far as planned",
+                                   systemImage: "checkmark.circle") {
+                                PlanStore(context: context).confirmAll(over)
                             }
                         }
                     }
